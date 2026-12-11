@@ -1,0 +1,78 @@
+
+/* 实现计划：采用随 DBX 主题切换的单栏布局，并让网格列可独立调整宽度。 */
+:root {
+  color-scheme: light;
+  font: 14px system-ui, "Microsoft YaHei", sans-serif;
+  --bg: #f7f8fb; --panel: #fff; --text: #202a3a; --muted: #59667b;
+  --border: #d7dde7; --accent: #2457ad; --on-accent: #fff; --selected: #e3edff;
+  --header: #eef2f8; --danger: #a8283c;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #181c24; --panel: #212733; --text: #ebeff7; --muted: #a8b5c9;
+  --border: #404b60; --accent: #a6c8ff; --on-accent: #17263b; --selected: #2c4367;
+  --header: #293242; --danger: #ff9dad;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); }
+main { padding: 14px; }
+.toolbar, #scan { display: flex; align-items: end; flex-wrap: wrap; gap: 7px; }
+.toolbar > span { align-self: center; }
+.table-picker { flex: 0 1 320px; }
+button, select, input, textarea {
+  color: var(--text); background: var(--panel); border: 1px solid var(--border);
+  border-radius: 5px; padding: 5px 8px; min-height: 32px; font: inherit;
+}
+input, select, textarea { width: 100%; min-width: 0; }
+textarea { min-height: 76px; resize: vertical; }
+button { cursor: pointer; white-space: nowrap; }
+button:hover:not(:disabled) { background: var(--selected); }
+button:disabled { opacity: .5; cursor: default; }
+button.primary { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+button.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(.94); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+label { display: grid; gap: 4px; color: var(--muted); min-width: 0; }
+.check { display: flex; align-items: center; gap: 6px; }
+.check input { width: auto; min-height: 0; }
+.muted, #status { color: var(--muted); }
+.danger, #status.error { color: var(--danger); }
+p { margin: 8px 0; overflow-wrap: anywhere; }
+p:empty { display: none; }
+details, #scan, .results { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; }
+details { padding: 8px 10px; margin-bottom: 8px; }
+summary { cursor: pointer; }
+#scan { padding: 8px; }
+#scan label:not(.check) { flex: 1 1 118px; }
+#scan label:has(input[type="number"]) { flex: 0 1 90px; }
+#scan .check { align-self: center; }
+.grid-toolbar { margin-top: 10px; }
+.pagination { display: flex; gap: 6px; margin-inline-start: auto; }
+.results { overflow: auto; max-height: max(270px, calc(100vh - 235px)); }
+table { border-spacing: 0; }
+#grid { table-layout: fixed; }
+th { background: var(--header); font-weight: 600; }
+th, td { text-align: start; padding: 4px 7px; border-bottom: 1px solid var(--border); }
+#grid th { position: sticky; top: 0; z-index: 1; padding: 0; }
+#grid th, #grid td { border-inline-end: 1px solid var(--border); }
+#grid td { font: 13px ui-monospace, Consolas, monospace; cursor: cell; }
+#grid tr[aria-selected="true"] td { background: color-mix(in srgb, var(--selected) 55%, var(--panel)); }
+#grid td.active { background: var(--selected) !important; box-shadow: inset 0 0 0 1px var(--accent); }
+#grid td.pending { color: var(--accent); }
+.ellipsis { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.heading { display: flex; align-items: center; gap: 4px; padding: 4px 10px 4px 7px; }
+.heading .ellipsis { flex: 1; }
+.sort { border: 0; background: transparent; padding: 0 2px; min-height: 24px; color: var(--accent); }
+.resize { position: absolute; inset: 0 0 0 auto; width: 8px; cursor: col-resize; touch-action: none; }
+.resize:hover, .resize:focus-visible { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+dialog { color: var(--text); background: var(--panel); border: 1px solid var(--border);
+  border-radius: 8px; padding: 16px; width: min(690px, calc(100vw - 24px)); max-height: 90vh; overflow: auto; }
+dialog::backdrop { background: rgb(10 17 32 / 52%); }
+dialog h2 { font-size: 17px; margin: 0 0 8px; }
+#dialog-fields { display: grid; gap: 8px; margin: 10px 0; }
+.dialog-actions { justify-content: end; }
+.filter-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 7px; }
+.filter-list { display: grid; gap: 4px; }
+.filter-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.filter-item span { overflow-wrap: anywhere; }
+.detail-value { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 42vh; overflow: auto; padding: 8px; background: var(--header); margin: 0; }

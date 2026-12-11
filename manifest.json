@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/t8y2/dbx/main/plugins/manifest.schema.json",
+  "manifest_version": 1,
+  "id": "io.github.ziyue7575.hbase",
+  "name": "HBase 管理工具",
+  "version": "0.2.1",
+  "publisher": "ziyue7575",
+  "source": "https://github.com/ziyue7575/dbx-hbase-client",
+  "description": "在 DBX 中浏览和管理 HBase 1.x 集群。",
+  "engines": { "host_api": "1" },
+  "permissions": ["host.storage"],
+  "entrypoints": {
+    "ui": { "root": "ui", "entry": "ui/index.html" },
+    "backend": { "protocol_versions": [1], "transport": "stdio-jsonl", "executable": "bin/windows-x64/hbase-sidecar.exe" }
+  },
+  "contributions": [
+    {
+      "type": "connection-provider",
+      "id": "io.github.ziyue7575.hbase.connection",
+      "database_type": "hbase",
+      "label": "HBase (1.x)",
+      "description": "通过 ZooKeeper 连接 HBase，客户端还需直连集群返回的节点地址。",
+      "fields": [
+        { "key": "name", "label": "连接名称", "type": "text", "binding": "name", "required": true },
+        { "key": "host", "label": "ZooKeeper 主机", "type": "text", "binding": "host", "required": true, "description": "单个节点填主机名或 IPv4。多个节点请在 ZooKeeper 节点列表中填写。" },
+        { "key": "port", "label": "ZooKeeper 端口", "type": "number", "binding": "port", "default": 2181, "required": true },
+        { "key": "quorum", "label": "ZooKeeper 节点列表", "type": "text", "binding": "config", "placeholder": "zk1,zk2,zk3", "description": "可选。用于直连，覆盖单个 ZooKeeper 主机，各节点使用同一端口。" },
+        { "key": "znode", "label": "HBase ZNode", "type": "text", "binding": "config", "default": "/hbase" },
+        { "key": "enable_writes", "label": "允许写入与表管理", "type": "boolean", "binding": "config", "default": false }
+      ],
+      "workbench": "io.github.ziyue7575.hbase.main",
+      "capabilities": ["test", "connect", "disconnect"]
+    },
+    { "type": "workbench", "id": "io.github.ziyue7575.hbase.main", "label": "HBase 管理" }
+  ]
+}

@@ -1,0 +1,9 @@
+[package]
+name = "hbase-sidecar"
+version = "0.2.1"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "hbase-sidecar"
+path = "launcher.rs"

@@ -1,0 +1,8 @@
+/lib/
+/backend/target/
+/backend/client/target/
+/build/
+/dist/
+/.dbx-dev/
+.idea
+/bin/

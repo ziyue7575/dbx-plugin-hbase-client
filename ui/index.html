@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HBase 管理</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<main>
+  <header class="toolbar">
+    <label class="table-picker">表<select id="table"></select></label>
+    <button id="refresh" type="button">刷新表</button>
+    <button id="create" type="button" data-writable hidden>新建表</button>
+    <button id="add-family" type="button" data-writable data-table hidden>添加列族</button>
+    <button id="truncate" class="danger" type="button" data-writable data-table hidden>清空表数据</button>
+    <button id="drop" class="danger" type="button" data-writable data-table hidden>删除表</button>
+    <span id="table-state" class="muted"></span>
+  </header>
+  <p id="status" role="status" aria-live="polite">正在等待 DBX 工作台…</p>
+  <section id="content" hidden>
+    <details>
+      <summary>列族结构</summary>
+      <table class="metadata"><thead><tr><th>列族</th><th>最大版本数</th><th>TTL（秒）</th></tr></thead><tbody id="families"></tbody></table>
+    </details>
+    <form id="scan">
+      <label>起始行键（含）<input name="start"></label>
+      <label>结束行键（不含）<input name="stop"></label>
+      <label>行键编码<select name="encoding"><option value="text">UTF-8 文本</option><option value="hex">十六进制</option></select></label>
+      <label>列族<select name="family" id="scan-family"></select></label>
+      <label>每页行数<input name="limit" type="number" min="1" max="50" value="25" required></label>
+      <button id="scan-button" class="primary" type="submit">扫描</button>
+      <button id="filter" type="button">筛选</button>
+      <label class="check"><input id="apply-formats" type="checkbox" checked>应用显示设置</label>
+    </form>
+    <div class="toolbar grid-toolbar">
+      <button id="detail" type="button">详情</button>
+      <button id="add-row" type="button" data-writable data-table hidden>添加行</button>
+      <button id="add-column" type="button" data-writable data-table hidden>添加列</button>
+      <button id="edit-cell" type="button" data-writable data-table hidden>编辑单元格</button>
+      <button id="save" type="button" data-writable data-table hidden>保存</button>
+      <button id="discard" type="button" data-writable data-table hidden>撤销修改</button>
+      <button id="delete" class="danger" type="button" data-writable data-table hidden>删除</button>
+      <button id="copy" type="button">复制</button>
+      <button id="columns" type="button">展示</button>
+      <button id="hide" type="button">隐藏</button>
+      <button id="formats" type="button">显示格式</button>
+      <div class="pagination"><button id="previous" type="button">上一页</button><button id="next" type="button">下一页</button></div>
+    </div>
+    <p id="scan-state" class="muted"></p>
+    <div class="results">
+      <table id="grid" aria-label="HBase 数据">
+        <colgroup id="widths"></colgroup>
+        <thead><tr id="headers"></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <form id="dialog-form">
+    <h2 id="dialog-title"></h2>
+    <p id="dialog-note" class="muted"></p>
+    <div id="dialog-fields"></div>
+    <p id="dialog-error" class="danger" role="alert"></p>
+    <div class="toolbar dialog-actions">
+      <button id="cancel" type="button">取消</button>
+      <button id="submit" type="submit" class="primary">应用</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>
