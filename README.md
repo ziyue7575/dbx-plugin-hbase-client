@@ -4,7 +4,7 @@
 
 ## 安装和连接
 
-1. 在 DBX「插件中心 → 设置」开启「允许安装未签名开发包」，选择 `dist/io.github.ziyue7575.hbase-0.2.1-windows-x64.dbxp` 安装。
+1. 在 DBX「插件中心 → 设置」开启「允许安装未签名开发包」，选择 `dist/io.github.ziyue7575.hbase-0.2.2-windows-x64.dbxp` 安装。
 2. 在 DBX 新建 **HBase (1.x)** 连接，填写 ZooKeeper 主机、端口和 HBase 的 ZNode。默认端口为 `2181`，默认 ZNode 为 `/hbase`。多个 ZooKeeper 节点可使用逗号分隔的主机名或 IPv4 地址。
 3. 测试并打开连接，从连接进入 HBase 管理工作台。HBase 客户端还需要直连 ZooKeeper 返回的 Master 和 RegionServer 地址。
 
@@ -30,7 +30,7 @@
 
 ## GitHub Actions
 
-- **打包 HBase 插件（全平台）** 支持手动运行，分别生成 Windows、macOS 和 Linux 的 x64、ARM64 安装包。发布与 `manifest.json` 版本一致的 GitHub Release（例如 `v0.2.1`）也会触发构建，并在六个平台均通过校验后上传 Release 附件。
+- **打包 HBase 插件（全平台）** 支持手动运行，分别生成 Windows、macOS 和 Linux 的 x64、ARM64 安装包。发布与 `manifest.json` 版本一致的 GitHub Release（例如 `v0.2.2`）也会触发构建，并在六个平台均通过校验后上传 Release 附件。
 - **打包 HBase 插件（Windows x64）** 支持手动运行，仅生成 Windows x64 安装包。
 
 手动运行后，可在 Actions 运行记录的 Artifacts 区域下载 `.dbxp` 及其元数据。各平台的任务会检查二进制架构、安装包完整性和 JRE 21 后端握手。

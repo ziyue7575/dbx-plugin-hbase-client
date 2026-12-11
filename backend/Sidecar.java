@@ -109,7 +109,7 @@ public final class Sidecar {
                     if (version.isIntegralNumber() && version.intValue() == 1) {
                         ObjectNode response = JSON.createObjectNode().put("protocolVersion", 1);
                         response.putArray("capabilities");
-                        response.putObject("plugin").put("id", "io.github.ziyue7575.hbase").put("version", "0.2.1");
+                        response.putObject("plugin").put("id", "io.github.ziyue7575.hbase").put("version", "0.2.2");
                         return response;
                     }
                 }

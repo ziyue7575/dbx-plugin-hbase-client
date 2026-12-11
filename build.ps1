@@ -34,11 +34,29 @@ function Assert-Command([string]$Name) {
     }
 }
 
+function Invoke-MavenPackage {
+    # 限流时等待并重试，其他 Maven 错误保持原样返回。
+    $PSNativeCommandUseErrorActionPreference = $false
+    $arguments = @('-B', '-q', '-f', (Join-Path $clientProject 'pom.xml'), 'clean', 'package', '-DskipTests')
+    for ($attempt = 1; $attempt -le 3; $attempt++) {
+        $log = @()
+        $attemptArguments = $arguments
+        if ($attempt -gt 1) { $attemptArguments = @('-U') + $arguments }
+        & $maven @attemptArguments 2>&1 | Tee-Object -Variable log | ForEach-Object { Write-Host $_ }
+        if ($LASTEXITCODE -eq 0) { return }
+        if ($attempt -eq 3 -or !($log -match '(?i)\b(?:HTTP(?:\s+Status)?\s*:?\s*|status code\s*:?\s*)429\b|\b429\s+Too Many Requests\b')) {
+            Assert-Command Maven
+        }
+        $delay = 15 * $attempt
+        Write-Warning "Maven Central 返回 HTTP 429，${delay} 秒后重试。"
+        Start-Sleep -Seconds $delay
+    }
+}
+
 $previousJavaHome = $env:JAVA_HOME
 try {
     $env:JAVA_HOME = Split-Path -Parent $jdk
-    & $maven -B -q -f (Join-Path $clientProject 'pom.xml') clean package -DskipTests
-    Assert-Command Maven
+    Invoke-MavenPackage
 } finally {
     $env:JAVA_HOME = $previousJavaHome
 }

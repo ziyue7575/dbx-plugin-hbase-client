@@ -3,7 +3,7 @@
   "manifest_version": 1,
   "id": "io.github.ziyue7575.hbase",
   "name": "HBase 管理工具",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "publisher": "ziyue7575",
   "source": "https://github.com/ziyue7575/dbx-hbase-client",
   "description": "在 DBX 中浏览和管理 HBase 1.x 集群。",
