@@ -1,0 +1,42 @@
+# 实现计划：构建 Java 依赖和 Windows x64 后端，验证后上传 Actions 产物。
+name: 打包 HBase 插件（Windows x64）
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/client/pom.xml
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: 打包并验证 Windows x64
+        run: |
+          ./build.ps1 -Target windows-x64
+          python scripts/verify-package.py windows-x64
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dbx-hbase-windows-x64
+          if-no-files-found: error
+          path: |
+            dist/*.dbxp
+            dist/*.artifact.json

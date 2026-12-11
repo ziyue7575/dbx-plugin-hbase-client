@@ -1,6 +1,6 @@
 # DBX HBase 管理工具
 
-面向 Windows x64 版 DBX 的中文插件。Java 后端使用 Apache HBase 1.2.12 客户端，通过 ZooKeeper 发现集群，在 DBX 工作台内浏览和管理 HBase。
+面向 DBX 的中文 HBase 插件。Java 后端使用 Apache HBase 1.2.12 客户端，通过 ZooKeeper 发现集群，在 DBX 工作台内浏览和管理 HBase。
 
 ## 安装和连接
 
@@ -20,10 +20,17 @@
 
 ## 构建
 
-使用 JDK 21、Maven、Windows x64 Rust MSVC 工具链、Node.js 和 DBX 官方打包 CLI。在项目目录运行以下命令。
+使用 JDK 21、Maven、当前平台的 Rust 工具链、Node.js 和 PowerShell 7。在项目目录运行以下命令。
 
 ```powershell
 .\build.ps1 -JdkBin 'D:\software\jdk-21\bin'
 ```
 
-构建脚本用 Maven 生成 `lib/hbase-client.jar`，其中包含 HBase 客户端、协议及运行依赖。`lib/hbase-rpc.jar` 提供 DBX JSON-RPC 与 HBase 客户端之间的桥接。后端自动查找 DBX 自带的 JRE 21，也可通过 `HBASE_JAVA_HOME` 指定 JDK 21 根目录，例如 `D:\software\jdk-21`。
+构建脚本用 Maven 生成 `lib/hbase-client.jar`，其中包含 HBase 客户端、协议及运行依赖。`lib/hbase-rpc.jar` 提供 DBX JSON-RPC 与 HBase 客户端之间的桥接。后端会查找 DBX 自带的 JRE 21，其次查找 `JAVA_HOME` 和 `PATH`。可通过 `HBASE_JAVA_HOME` 优先指定 JDK 或 JRE 21 根目录。
+
+## GitHub Actions
+
+- **打包 HBase 插件（全平台）** 支持手动运行，分别生成 Windows、macOS 和 Linux 的 x64、ARM64 安装包。发布与 `manifest.json` 版本一致的 GitHub Release（例如 `v0.2.1`）也会触发构建，并在六个平台均通过校验后上传 Release 附件。
+- **打包 HBase 插件（Windows x64）** 支持手动运行，仅生成 Windows x64 安装包。
+
+手动运行后，可在 Actions 运行记录的 Artifacts 区域下载 `.dbxp` 及其元数据。各平台的任务会检查二进制架构、安装包完整性和 JRE 21 后端握手。

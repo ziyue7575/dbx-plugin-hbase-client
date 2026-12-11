@@ -1,0 +1,104 @@
+# 实现计划：在各平台原生运行器构建并验证插件，发布事件中汇总安装包。
+name: 打包 HBase 插件（全平台）
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: 打包 ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: linux-x64, runner: ubuntu-24.04, node-arch: x64 }
+          - { target: linux-arm64, runner: ubuntu-24.04-arm, node-arch: arm64 }
+          - { target: darwin-x64, runner: macos-15-intel, node-arch: x64 }
+          - { target: darwin-arm64, runner: macos-15, node-arch: arm64 }
+          - { target: windows-x64, runner: windows-2022, node-arch: x64 }
+          - { target: windows-arm64, runner: windows-11-arm, node-arch: arm64 }
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      DBX_TARGET: ${{ matrix.target }}
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          architecture: ${{ matrix.node-arch }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: ${{ matrix.target == 'windows-arm64' && 'zulu' || 'temurin' }}
+          java-version: '21'
+          architecture: ${{ matrix.node-arch == 'arm64' && 'aarch64' || 'x64' }}
+          cache: maven
+          cache-dependency-path: backend/client/pom.xml
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          architecture: ${{ matrix.node-arch }}
+      - name: 选择 Windows ARM64 Rust 工具链
+        if: matrix.target == 'windows-arm64'
+        run: |
+          rustup toolchain install stable-aarch64-pc-windows-msvc --profile minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "RUSTUP_TOOLCHAIN=stable-aarch64-pc-windows-msvc" >> $env:GITHUB_ENV
+      - name: 打包并验证
+        run: |
+          $options = @{ Target = $env:DBX_TARGET }
+          if ($env:RELEASE_TAG) {
+            $manifest = Get-Content manifest.json -Raw -Encoding utf8 | ConvertFrom-Json
+            $version = $manifest.version
+            if ($env:RELEASE_TAG -cne "v$version") { throw "Release 标签必须为 v$version" }
+            $file = "$($manifest.id)-$version-$env:DBX_TARGET.dbxp"
+            $options.ArtifactUrl = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/releases/download/$env:RELEASE_TAG/$file"
+          }
+          ./build.ps1 @options
+          python scripts/verify-package.py $env:DBX_TARGET
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dbx-hbase-${{ matrix.target }}
+          if-no-files-found: error
+          path: |
+            dist/*.dbxp
+            dist/*.artifact.json
+
+  publish:
+    name: 上传 Release 附件
+    if: github.event_name == 'release'
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: dbx-hbase-*
+          merge-multiple: true
+          path: dist
+      - name: 上传六个平台的安装包及元数据
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          shopt -s nullglob
+          packages=(dist/*.dbxp)
+          metadata=(dist/*.artifact.json)
+          if [[ "${#packages[@]}" -ne 6 || "${#metadata[@]}" -ne 6 ]]; then
+            echo "预期有 6 个安装包和 6 个元数据文件。" >&2
+            exit 1
+          fi
+          gh release upload --repo "$GITHUB_REPOSITORY" -- "$RELEASE_TAG" "${packages[@]}" "${metadata[@]}"

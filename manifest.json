@@ -11,7 +11,7 @@
   "permissions": ["host.storage"],
   "entrypoints": {
     "ui": { "root": "ui", "entry": "ui/index.html" },
-    "backend": { "protocol_versions": [1], "transport": "stdio-jsonl", "executable": "bin/windows-x64/hbase-sidecar.exe" }
+    "backend": { "protocol_versions": [1], "transport": "stdio-jsonl", "executable": "bin/hbase-sidecar" }
   },
   "contributions": [
     {
